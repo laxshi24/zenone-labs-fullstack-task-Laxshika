@@ -130,3 +130,4 @@ E:\zenone-labs-fullstack-task-Laxshika\backend\obj\Debug\net10.0\refint\backend.
 E:\zenone-labs-fullstack-task-Laxshika\backend\obj\Debug\net10.0\backend.pdb
 E:\zenone-labs-fullstack-task-Laxshika\backend\obj\Debug\net10.0\backend.genruntimeconfig.cache
 E:\zenone-labs-fullstack-task-Laxshika\backend\obj\Debug\net10.0\ref\backend.dll
+E:\zenone-labs-fullstack-task-Laxshika\backend\obj\Debug\net10.0\backend.sourcelink.json

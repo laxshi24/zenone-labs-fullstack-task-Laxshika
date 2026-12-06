@@ -1,0 +1,69 @@
+@baseUrl = http://localhost:5147
+@userToken = replace-with-user-token
+@adminToken = replace-with-admin-token
+@taskId = 1
+@notificationId = 1
+
+### Submit a task as a user
+POST {{baseUrl}}/tasks
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "title": "Prepare the quarterly launch plan",
+  "description": "Draft the launch timeline and identify key milestones.",
+  "status": "ToDo",
+  "dueDate": "2026-12-20"
+}
+
+### Read admin dashboard summary
+GET {{baseUrl}}/admin/dashboard
+Authorization: Bearer {{adminToken}}
+
+### List tasks waiting for approval
+GET {{baseUrl}}/admin/tasks?reviewStatus=Pending&page=1&pageSize=10
+Authorization: Bearer {{adminToken}}
+
+### Edit a task as an admin
+PUT {{baseUrl}}/admin/tasks/{{taskId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "title": "Prepare the quarterly launch plan",
+  "description": "Draft the launch timeline, milestones, and delivery owners.",
+  "status": "ToDo",
+  "dueDate": "2026-12-20"
+}
+
+### Approve a task
+PATCH {{baseUrl}}/admin/tasks/{{taskId}}/review
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "reviewStatus": "Approved",
+  "reviewNote": "Ready to proceed."
+}
+
+### Reject a task with feedback
+PATCH {{baseUrl}}/admin/tasks/{{taskId}}/review
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "reviewStatus": "Rejected",
+  "reviewNote": "Please include delivery owners and a target date."
+}
+
+### Read notifications for the signed-in user
+GET {{baseUrl}}/notifications
+Authorization: Bearer {{userToken}}
+
+### Mark a notification as read
+PATCH {{baseUrl}}/notifications/{{notificationId}}/read
+Authorization: Bearer {{userToken}}
+
+### Mark all notifications as read
+PATCH {{baseUrl}}/notifications/read-all
+Authorization: Bearer {{userToken}}

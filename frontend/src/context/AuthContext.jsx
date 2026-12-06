@@ -1,8 +1,6 @@
-import { createContext, useContext, useState } from "react";
+import { useState } from "react";
 import api from "../api/client";
-
-const AuthContext = createContext(null);
-export const useAuth = () => useContext(AuthContext);
+import AuthContext from "./authContextValue";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
@@ -13,6 +11,7 @@ export function AuthProvider({ children }) {
     localStorage.setItem("token", data.token);
     localStorage.setItem("user", JSON.stringify(data.user));
     setUser(data.user);
+    return data;
   };
 
   const login = async (email, password) =>

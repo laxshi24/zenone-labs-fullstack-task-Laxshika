@@ -2,7 +2,7 @@ import { useState } from "react";
 import api, { getErrorMessage } from "../api/client";
 import { STATUSES } from "../constants";
 
-export default function TaskForm({ task, onClose, onSaved }) {
+export default function TaskForm({ task, onClose, onSaved, admin = false }) {
   const [form, setForm] = useState({
     title: task?.title ?? "",
     description: task?.description ?? "",
@@ -38,9 +38,10 @@ export default function TaskForm({ task, onClose, onSaved }) {
       dueDate: form.dueDate || null,
     };
     try {
-      if (task) await api.put(`/tasks/${task.id}`, payload);
+      if (task && admin) await api.put(`/admin/tasks/${task.id}`, payload);
+      else if (task) await api.put(`/tasks/${task.id}`, payload);
       else await api.post("/tasks", payload);
-      onSaved();
+      onSaved(!task);
     } catch (err) {
       setServerError(getErrorMessage(err));
     } finally {
@@ -54,7 +55,7 @@ export default function TaskForm({ task, onClose, onSaved }) {
     <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/40 p-4">
       <form onSubmit={submit} noValidate
         className="w-full max-w-md space-y-4 rounded-xl bg-white p-6 shadow-xl">
-        <h2 className="text-lg font-semibold">{task ? "Edit Task" : "New Task"}</h2>
+        <h2 className="text-lg font-semibold">{task ? "Edit task" : "New task"}</h2>
 
         {serverError && <p className="rounded bg-red-50 p-2 text-sm text-red-600">{serverError}</p>}
 
@@ -71,24 +72,26 @@ export default function TaskForm({ task, onClose, onSaved }) {
           {errors.description && <p className="text-xs text-red-600">{errors.description}</p>}
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="text-sm font-medium">Status</label>
-            <select name="status" value={form.status} onChange={change} className={input}>
-              {STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-            </select>
-          </div>
+        <div className={`grid ${task && (admin || task.reviewStatus === "Approved") ? "grid-cols-2" : "grid-cols-1"} gap-3`}>
+          {task && (admin || task.reviewStatus === "Approved") && (
+            <div>
+              <label className="text-sm font-medium">Progress</label>
+              <select name="status" value={form.status} onChange={change} className={input}>
+                {STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+              </select>
+            </div>
+          )}
           <div>
             <label className="text-sm font-medium">Due Date</label>
             <input type="date" name="dueDate" value={form.dueDate} onChange={change} className={input} />
           </div>
         </div>
 
-        <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded-md border px-4 py-2 text-sm">Cancel</button>
+        <div className="flex justify-end gap-2 pt-2">
+          <button type="button" onClick={onClose} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50">Cancel</button>
           <button disabled={saving}
-            className="rounded-md bg-indigo-600 px-4 py-2 text-sm text-white hover:bg-indigo-700 disabled:opacity-50">
-            {saving ? "Saving..." : "Save"}
+            className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50">
+            {saving ? "Saving..." : "Save changes"}
           </button>
         </div>
       </form>

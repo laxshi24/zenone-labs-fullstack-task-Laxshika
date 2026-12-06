@@ -13,14 +13,12 @@ public class AuthController(AppDbContext db, TokenService tokens) : ControllerBa
         if (await db.Users.AnyAsync(u => u.Email == email))
             return Conflict(new { message = "Email is already registered." });
 
-        var isFirstUser = !await db.Users.AnyAsync();   // first user = Admin
-
         var user = new User
         {
             Name = req.Name.Trim(),
             Email = email,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(req.Password),
-            Role = isFirstUser ? "Admin" : "User"
+            Role = "User"
         };
         db.Users.Add(user);
         await db.SaveChangesAsync();
